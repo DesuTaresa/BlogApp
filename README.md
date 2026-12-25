@@ -102,26 +102,6 @@ This application uses the public [JSONPlaceholder `/posts` endpoint](https://jso
 - **POST requests** are simulated by JSONPlaceholder—it returns a `201 Created` payload with synthetic `id: 101` without saving new posts on the remote server.
 - To handle this cleanly, `PostsProvider` assigns a unique session ID (`101`, `102`, …) and prepends the newly published article to local React state so it appears immediately on the homepage and can be viewed at `/posts/:id` during the active browser session. A full page reload resets in-memory session posts.
 
-## Pushing to GitHub
-
-Run these commands inside the project root (`BlogApp/`):
-
-```bash
-# Initialize Git (if not already initialized)
-git init
-
-# Stage and commit all project files
-git add .
-git commit -m "feat: complete Verdant Journal React blog application"
-
-# Rename default branch to main
-git branch -M main
-
-# Create an empty repository on GitHub (without README/.gitignore), then link & push:
-git remote add origin https://github.com/<your-username>/<your-repo-name>.git
-git push -u origin main
-```
-
 ### How to Obtain Your Live Deployment URL
 
 - **From the Vercel Dashboard:** Once deployment finishes, click **Visit** on the deployment summary screen, or open your project's **Overview / Domains** tab to copy the live URL (formatted like `https://<your-project-name>.vercel.app`).
