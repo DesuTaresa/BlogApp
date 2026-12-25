@@ -1,53 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import PostCard from '../components/PostCard.jsx';
-import { fetchPosts } from '../services/postsApi.js';
+import { usePosts } from '../context/postsContextValue.js';
+import { formatTitle } from '../utils/postFormatters.js';
 import './HomePage.css';
 
 const SKELETON_COUNT = 6;
 
 function HomePage() {
-  const [posts, setPosts] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { posts, isLoading, error, retryLoadPosts } = usePosts();
   const [searchQuery, setSearchQuery] = useState('');
-  const [retryCount, setRetryCount] = useState(0);
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    const controller = new AbortController();
+  const publishedPostTitle = location.state?.publishedPostTitle || '';
 
-    async function loadPosts() {
-      try {
-        const fetchedPosts = await fetchPosts({ signal: controller.signal });
-        if (!controller.signal.aborted) {
-          setPosts(fetchedPosts);
-        }
-      } catch (err) {
-        if (err.name === 'AbortError' || controller.signal.aborted) {
-          return;
-        }
-        setError(
-          err instanceof Error
-            ? err.message
-            : 'Unable to load articles right now. Please try again.'
-        );
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadPosts();
-
-    return () => {
-      controller.abort();
-    };
-  }, [retryCount]);
-
-  const handleRetry = () => {
-    setIsLoading(true);
-    setError(null);
-    setRetryCount((prev) => prev + 1);
+  const dismissPublishedBanner = () => {
+    navigate('.', { replace: true, state: null });
   };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -65,7 +34,7 @@ function HomePage() {
     : posts;
 
   const renderContent = () => {
-    if (isLoading) {
+    if (isLoading && posts.length === 0) {
       return (
         <div className="posts-state" role="status" aria-live="polite">
           <p className="posts-state__loading-text">Loading articles...</p>
@@ -83,7 +52,7 @@ function HomePage() {
       );
     }
 
-    if (error) {
+    if (error && posts.length === 0) {
       return (
         <div className="state-panel state-panel--error" role="alert">
           <h2 className="state-panel__title">Unable to load articles</h2>
@@ -91,7 +60,7 @@ function HomePage() {
           <button
             type="button"
             className="btn btn--primary"
-            onClick={handleRetry}
+            onClick={retryLoadPosts}
           >
             Try Again
           </button>
@@ -109,7 +78,7 @@ function HomePage() {
           <button
             type="button"
             className="btn btn--secondary"
-            onClick={handleRetry}
+            onClick={retryLoadPosts}
           >
             Refresh Feed
           </button>
@@ -156,7 +125,50 @@ function HomePage() {
           Explore curated essays, dispatches, and community articles fetched
           live from the Verdant Journal publication feed.
         </p>
+        <div className="hero-actions">
+          <Link to="/create" className="btn btn--primary">
+            Write an Article
+          </Link>
+          <Link to="/about" className="btn btn--secondary">
+            About This Publication
+          </Link>
+        </div>
       </div>
+
+      {publishedPostTitle && (
+        <div className="publish-banner" role="status" aria-live="polite">
+          <div>
+            <p className="publish-banner__title">Article published!</p>
+            <p className="publish-banner__text">
+              &ldquo;{formatTitle(publishedPostTitle)}&rdquo; has been added to
+              your session feed below.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="publish-banner__close"
+            onClick={dismissPublishedBanner}
+            aria-label="Dismiss notification"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {error && posts.length > 0 && (
+        <div className="publish-banner publish-banner--warning" role="alert">
+          <p className="publish-banner__text">
+            Could not load remote feed ({error}). Showing your session posts.
+          </p>
+          <button
+            type="button"
+            className="publish-banner__close"
+            onClick={retryLoadPosts}
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       <section className="feed-section" aria-labelledby="feed-heading">
         <div className="feed-toolbar">
@@ -164,7 +176,7 @@ function HomePage() {
             <h2 id="feed-heading" className="feed-toolbar__title">
               Latest Articles
             </h2>
-            {!isLoading && !error && (
+            {(!isLoading || posts.length > 0) && !(error && posts.length === 0) && (
               <p className="feed-toolbar__count">
                 {normalizedQuery
                   ? `Showing ${filteredPosts.length} of ${posts.length} articles`
@@ -197,7 +209,7 @@ function HomePage() {
               placeholder="Search articles by title or content..."
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              disabled={isLoading || Boolean(error)}
+              disabled={(isLoading || Boolean(error)) && posts.length === 0}
             />
             {searchQuery && (
               <button

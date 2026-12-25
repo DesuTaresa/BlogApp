@@ -19,6 +19,9 @@ function Footer() {
           <Link to="/" className="footer__link">
             Home
           </Link>
+          <Link to="/create" className="footer__link">
+            Write Post
+          </Link>
           <Link to="/about" className="footer__link">
             About
           </Link>

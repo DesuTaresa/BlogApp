@@ -106,3 +106,53 @@ export async function fetchPostById(id, { signal } = {}) {
 
   return data;
 }
+
+/**
+ * Submits a new blog post to JSONPlaceholder.
+ * Note: JSONPlaceholder simulates POST requests and returns a synthetic ID (101)
+ * without persisting the resource on its backend.
+ * @param {{ title: string, author: string, body: string }} postInput
+ * @param {{ signal?: AbortSignal }} [options]
+ * @returns {Promise<{ id: number, userId: number, title: string, author: string, body: string }>}
+ */
+export async function createPost({ title, author, body }, { signal } = {}) {
+  const payload = {
+    title: title.trim(),
+    author: author.trim(),
+    body: body.trim(),
+    userId: 1,
+  };
+
+  const response = await fetch(POSTS_API_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json; charset=UTF-8',
+    },
+    body: JSON.stringify(payload),
+    signal,
+  });
+
+  if (!response.ok) {
+    throw new PostApiError(
+      `Failed to publish article (HTTP ${response.status} ${response.statusText || 'Error'}).`,
+      { code: 'HTTP_ERROR', status: response.status }
+    );
+  }
+
+  const data = await response.json();
+
+  if (!data || typeof data !== 'object') {
+    throw new PostApiError(
+      'Unexpected API response after creating article.',
+      { code: 'INVALID_PAYLOAD' }
+    );
+  }
+
+  return {
+    id: typeof data.id === 'number' ? data.id : 101,
+    userId: typeof data.userId === 'number' ? data.userId : 1,
+    title: typeof data.title === 'string' ? data.title : payload.title,
+    author: typeof data.author === 'string' ? data.author : payload.author,
+    body: typeof data.body === 'string' ? data.body : payload.body,
+  };
+}

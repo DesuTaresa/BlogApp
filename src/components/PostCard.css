@@ -24,6 +24,12 @@
   margin-bottom: 0.9rem;
 }
 
+.post-card__badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
 .post-card__badge {
   display: inline-block;
   font-size: 0.74rem;
@@ -34,6 +40,11 @@
   background-color: var(--color-accent-soft);
   padding: 0.25rem 0.65rem;
   border-radius: 999px;
+}
+
+.post-card__badge--new {
+  background-color: var(--color-accent);
+  color: #faf8f5;
 }
 
 .post-card__read-time {

@@ -48,6 +48,15 @@ function Navbar() {
               </NavLink>
             </li>
             <li>
+              <NavLink
+                to="/create"
+                className={getNavLinkClass}
+                onClick={closeMenu}
+              >
+                Write Post
+              </NavLink>
+            </li>
+            <li>
               <NavLink to="/about" className={getNavLinkClass} onClick={closeMenu}>
                 About
               </NavLink>

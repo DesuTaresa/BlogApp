@@ -205,4 +205,54 @@
   .search-box {
     max-width: 100%;
   }
+
+  .publish-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.publish-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background-color: var(--color-accent-soft);
+  border: 1px solid #b9d3c5;
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+}
+
+.publish-banner--warning {
+  background-color: #fdf8f7;
+  border-color: #e4c5c1;
+}
+
+.publish-banner__title {
+  margin: 0 0 0.2rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.publish-banner__text {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--color-text);
+}
+
+.publish-banner__close {
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease;
+}
+
+.publish-banner__close:hover {
+  background-color: var(--color-surface-muted);
 }

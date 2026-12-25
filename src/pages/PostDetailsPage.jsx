@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { usePosts } from '../context/postsContextValue.js';
 import { fetchPostById } from '../services/postsApi.js';
 import {
   estimateReadingTime,
@@ -10,6 +11,9 @@ import './PostDetailsPage.css';
 
 function PostDetailsPage() {
   const { id } = useParams();
+  const { findLocalPostById } = usePosts();
+  const localPost = findLocalPostById(id);
+
   const [retryCount, setRetryCount] = useState(0);
   const requestKey = `${id ?? ''}:${retryCount}`;
   const [fetchState, setFetchState] = useState({
@@ -18,11 +22,15 @@ function PostDetailsPage() {
     error: null,
   });
 
-  const isLoading = fetchState.key !== requestKey;
-  const post = isLoading ? null : fetchState.post;
-  const error = isLoading ? null : fetchState.error;
+  const isLoading = !localPost && fetchState.key !== requestKey;
+  const post = localPost || (isLoading ? null : fetchState.post);
+  const error = localPost || isLoading ? null : fetchState.error;
 
   useEffect(() => {
+    if (localPost) {
+      return undefined;
+    }
+
     const controller = new AbortController();
 
     async function loadPost() {
@@ -60,7 +68,7 @@ function PostDetailsPage() {
     return () => {
       controller.abort();
     };
-  }, [id, requestKey]);
+  }, [id, localPost, requestKey]);
 
   useEffect(() => {
     if (post?.title) {
@@ -161,6 +169,11 @@ function PostDetailsPage() {
         <header className="article-detail__header">
           <div className="article-detail__meta-top">
             <span className="post-card__badge">Article #{post.id}</span>
+            {post.isLocal && (
+              <span className="post-card__badge post-card__badge--new">
+                Published in Session
+              </span>
+            )}
             <span className="article-detail__read-time">
               {readingMinutes} min read
             </span>
@@ -190,24 +203,26 @@ function PostDetailsPage() {
             &larr; All Articles
           </Link>
 
-          <div className="article-detail__pager">
-            {post.id > 1 && (
-              <Link
-                to={`/posts/${post.id - 1}`}
-                className="btn btn--secondary"
-              >
-                &larr; Previous
-              </Link>
-            )}
-            {post.id < 100 && (
-              <Link
-                to={`/posts/${post.id + 1}`}
-                className="btn btn--primary"
-              >
-                Next &rarr;
-              </Link>
-            )}
-          </div>
+          {!post.isLocal && (
+            <div className="article-detail__pager">
+              {post.id > 1 && (
+                <Link
+                  to={`/posts/${post.id - 1}`}
+                  className="btn btn--secondary"
+                >
+                  &larr; Previous
+                </Link>
+              )}
+              {post.id < 100 && (
+                <Link
+                  to={`/posts/${post.id + 1}`}
+                  className="btn btn--primary"
+                >
+                  Next &rarr;
+                </Link>
+              )}
+            </div>
+          )}
         </footer>
       </article>
     </section>

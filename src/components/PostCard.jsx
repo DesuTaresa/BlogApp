@@ -17,7 +17,12 @@ function PostCard({ post }) {
   return (
     <article className="post-card">
       <div className="post-card__meta">
-        <span className="post-card__badge">Article #{post.id}</span>
+        <div className="post-card__badges">
+          <span className="post-card__badge">Article #{post.id}</span>
+          {post.isLocal && (
+            <span className="post-card__badge post-card__badge--new">New</span>
+          )}
+        </div>
         <span className="post-card__read-time">{readingMinutes} min read</span>
       </div>
 
