@@ -122,34 +122,6 @@ git remote add origin https://github.com/<your-username>/<your-repo-name>.git
 git push -u origin main
 ```
 
-## Deploying to Vercel
-
-This project includes [vercel.json](vercel.json) preconfigured for Vite (`dist/` output directory) and SPA rewrites so direct URL navigation and page refreshes on `/posts/:id`, `/create`, or `/about` route cleanly to `index.html`.
-
-### Option 1: Deploy via Vercel Dashboard (Recommended)
-
-1. Push your repository to **GitHub** using the instructions above.
-2. Sign in to [vercel.com](https://vercel.com) and click **Add New… → Project**.
-3. Import your GitHub repository.
-4. Confirm the build settings (auto-detected from `vercel.json`):
-   - **Framework Preset:** `Vite`
-   - **Build Command:** `npm run build`
-   - **Output Directory:** `dist`
-5. Click **Deploy** and wait ~30–60 seconds for the build to complete.
-
-### Option 2: Deploy via Vercel CLI
-
-```bash
-# Install Vercel CLI globally (one-time)
-npm install -g vercel
-
-# Authenticate and deploy from the project root
-vercel
-
-# Deploy to production
-vercel --prod
-```
-
 ### How to Obtain Your Live Deployment URL
 
 - **From the Vercel Dashboard:** Once deployment finishes, click **Visit** on the deployment summary screen, or open your project's **Overview / Domains** tab to copy the live URL (formatted like `https://<your-project-name>.vercel.app`).
