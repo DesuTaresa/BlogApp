@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import {
   createExcerpt,
   estimateReadingTime,
@@ -11,6 +12,7 @@ function PostCard({ post }) {
   const excerpt = createExcerpt(post.body);
   const readingMinutes = estimateReadingTime(post.body);
   const author = formatAuthorName(post);
+  const postUrl = `/posts/${post.id}`;
 
   return (
     <article className="post-card">
@@ -19,11 +21,18 @@ function PostCard({ post }) {
         <span className="post-card__read-time">{readingMinutes} min read</span>
       </div>
 
-      <h2 className="post-card__title">{title}</h2>
+      <h2 className="post-card__title">
+        <Link to={postUrl} className="post-card__title-link">
+          {title}
+        </Link>
+      </h2>
       <p className="post-card__excerpt">{excerpt}</p>
 
       <footer className="post-card__footer">
         <span className="post-card__author">{author}</span>
+        <Link to={postUrl} className="post-card__read-link">
+          Read article <span aria-hidden="true">&rarr;</span>
+        </Link>
       </footer>
     </article>
   );
