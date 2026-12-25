@@ -25,7 +25,9 @@ function Navbar() {
 
         <button
           type="button"
-          className="navbar__toggle"
+          className={`navbar__toggle ${
+            isMenuOpen ? 'navbar__toggle--open' : ''
+          }`}
           aria-expanded={isMenuOpen}
           aria-controls="primary-navigation"
           aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}

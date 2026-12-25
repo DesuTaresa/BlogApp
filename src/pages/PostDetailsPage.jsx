@@ -154,6 +154,7 @@ function PostDetailsPage() {
   const formattedTitle = formatTitle(post.title);
   const readingMinutes = estimateReadingTime(post.body);
   const authorName = formatAuthorName(post);
+  const authorInitial = authorName.charAt(0).toUpperCase() || 'A';
   const paragraphs = post.body
     .split(/\n+/)
     .map((paragraph) => paragraph.trim())
@@ -184,6 +185,9 @@ function PostDetailsPage() {
           </h1>
 
           <div className="article-detail__byline">
+            <span className="article-detail__avatar" aria-hidden="true">
+              {authorInitial}
+            </span>
             <span className="article-detail__author">{authorName}</span>
             <span aria-hidden="true">&middot;</span>
             <span>Contributor ID: {post.userId}</span>
