@@ -1,0 +1,49 @@
+.status-panel {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 3rem 2rem;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.status-panel--error {
+  border-color: var(--color-danger-border);
+  background-color: var(--color-danger-bg);
+}
+
+.status-panel__badge {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-danger);
+  background-color: #f7e4e2;
+  padding: 0.34rem 0.8rem;
+  border-radius: 999px;
+  margin-bottom: 1rem;
+}
+
+.status-panel__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 2.8vw, 2rem);
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0 0 0.6rem;
+  color: var(--color-text);
+}
+
+.status-panel__message {
+  margin: 0 auto;
+  max-width: 52ch;
+  color: var(--color-text-muted);
+}
+
+.status-panel__actions {
+  margin-top: 1.65rem;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}

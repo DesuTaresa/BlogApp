@@ -313,6 +313,46 @@ body {
   border-color: #bfb5a4;
 }
 
+.skeleton-bar {
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-muted) 25%,
+    #e7e1d6 50%,
+    var(--color-surface-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-bar--short {
+  width: 38%;
+  height: 20px;
+}
+
+.skeleton-bar--title {
+  width: 85%;
+  height: 24px;
+}
+
+.skeleton-bar--body {
+  width: 100%;
+}
+
+.skeleton-bar--body-short {
+  width: 68%;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
 @media (max-width: 900px) {
   .editorial-hero {
     padding: 2.5rem 2rem;

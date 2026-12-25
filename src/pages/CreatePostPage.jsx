@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { usePosts } from '../context/postsContextValue.js';
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { createPost } from '../services/postsApi.js';
 import {
   POST_VALIDATION_RULES,
@@ -29,6 +30,8 @@ const INITIAL_TOUCHED = {
 };
 
 function CreatePostPage() {
+  useDocumentTitle('Publish a Story — Verdant Journal');
+
   const navigate = useNavigate();
   const { addLocalPost } = usePosts();
 
@@ -37,6 +40,17 @@ function CreatePostPage() {
   const [touched, setTouched] = useState(INITIAL_TOUCHED);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
+
+  const submitControllerRef = useRef(null);
+  const titleInputRef = useRef(null);
+  const authorInputRef = useRef(null);
+  const contentInputRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      submitControllerRef.current?.abort();
+    };
+  }, []);
 
   const handleFieldChange = (event) => {
     const { name, value } = event.target;
@@ -72,6 +86,16 @@ function CreatePostPage() {
     }));
   };
 
+  const focusFirstInvalidField = (validationErrors) => {
+    if (validationErrors.title) {
+      titleInputRef.current?.focus();
+    } else if (validationErrors.author) {
+      authorInputRef.current?.focus();
+    } else if (validationErrors.content) {
+      contentInputRef.current?.focus();
+    }
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -85,17 +109,29 @@ function CreatePostPage() {
     setSubmitError(null);
 
     if (hasFormErrors(validationErrors)) {
+      focusFirstInvalidField(validationErrors);
       return;
     }
+
+    submitControllerRef.current?.abort();
+    const controller = new AbortController();
+    submitControllerRef.current = controller;
 
     setIsSubmitting(true);
 
     try {
-      const createdPost = await createPost({
-        title: values.title,
-        author: values.author,
-        body: values.content,
-      });
+      const createdPost = await createPost(
+        {
+          title: values.title,
+          author: values.author,
+          body: values.content,
+        },
+        { signal: controller.signal }
+      );
+
+      if (controller.signal.aborted) {
+        return;
+      }
 
       addLocalPost(createdPost);
       navigate('/', {
@@ -104,13 +140,18 @@ function CreatePostPage() {
         },
       });
     } catch (err) {
+      if (err.name === 'AbortError' || controller.signal.aborted) {
+        return;
+      }
       setSubmitError(
         err instanceof Error
           ? err.message
           : 'Unable to publish your article right now. Please try again.'
       );
     } finally {
-      setIsSubmitting(false);
+      if (!controller.signal.aborted) {
+        setIsSubmitting(false);
+      }
     }
   };
 
@@ -169,12 +210,15 @@ function CreatePostPage() {
               </span>
             </div>
             <input
+              ref={titleInputRef}
               id="post-title"
               name="title"
               type="text"
-              className={`form-field__input ${
-                titleError ? 'form-field__input--error' : ''
-              }`}
+              className={
+                titleError
+                  ? 'form-field__input form-field__input--error'
+                  : 'form-field__input'
+              }
               placeholder="e.g., Designing Calm Editorial Interfaces"
               value={values.title}
               onChange={handleFieldChange}
@@ -200,12 +244,15 @@ function CreatePostPage() {
               </span>
             </div>
             <input
+              ref={authorInputRef}
               id="post-author"
               name="author"
               type="text"
-              className={`form-field__input ${
-                authorError ? 'form-field__input--error' : ''
-              }`}
+              className={
+                authorError
+                  ? 'form-field__input form-field__input--error'
+                  : 'form-field__input'
+              }
               placeholder="e.g., Elena Vance"
               value={values.author}
               onChange={handleFieldChange}
@@ -236,12 +283,15 @@ function CreatePostPage() {
               </span>
             </div>
             <textarea
+              ref={contentInputRef}
               id="post-content"
               name="content"
               rows={8}
-              className={`form-field__textarea ${
-                contentError ? 'form-field__input--error' : ''
-              }`}
+              className={
+                contentError
+                  ? 'form-field__textarea form-field__input--error'
+                  : 'form-field__textarea'
+              }
               placeholder="Write your full article here (minimum 20 characters)..."
               value={values.content}
               onChange={handleFieldChange}

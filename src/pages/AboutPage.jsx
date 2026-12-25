@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom';
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import './AboutPage.css';
 
 function AboutPage() {
+  useDocumentTitle('About — Verdant Journal');
+
   return (
     <section className="page-section" aria-labelledby="about-heading">
       <div className="editorial-hero">

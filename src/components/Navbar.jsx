@@ -1,11 +1,36 @@
-import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import './Navbar.css';
 
 function Navbar() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const [menuState, setMenuState] = useState({
+    isOpen: false,
+    pathname,
+  });
 
-  const closeMenu = () => setIsMenuOpen(false);
+  const isMenuOpen = menuState.isOpen && menuState.pathname === pathname;
+
+  const closeMenu = () => setMenuState({ isOpen: false, pathname });
+  const toggleMenu = () =>
+    setMenuState({ isOpen: !isMenuOpen, pathname });
+
+  useEffect(() => {
+    if (!isMenuOpen) {
+      return undefined;
+    }
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setMenuState({ isOpen: false, pathname });
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isMenuOpen, pathname]);
 
   const getNavLinkClass = ({ isActive }) =>
     isActive ? 'navbar__link navbar__link--active' : 'navbar__link';
@@ -25,13 +50,15 @@ function Navbar() {
 
         <button
           type="button"
-          className={`navbar__toggle ${
-            isMenuOpen ? 'navbar__toggle--open' : ''
-          }`}
+          className={
+            isMenuOpen
+              ? 'navbar__toggle navbar__toggle--open'
+              : 'navbar__toggle'
+          }
           aria-expanded={isMenuOpen}
           aria-controls="primary-navigation"
           aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          onClick={() => setIsMenuOpen((prev) => !prev)}
+          onClick={toggleMenu}
         >
           <span className="navbar__toggle-bar" />
           <span className="navbar__toggle-bar" />
@@ -40,7 +67,9 @@ function Navbar() {
 
         <nav
           id="primary-navigation"
-          className={`navbar__nav ${isMenuOpen ? 'navbar__nav--open' : ''}`}
+          className={
+            isMenuOpen ? 'navbar__nav navbar__nav--open' : 'navbar__nav'
+          }
           aria-label="Primary navigation"
         >
           <ul className="navbar__list">

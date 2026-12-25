@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import StatusPanel from '../components/StatusPanel.jsx';
 import { usePosts } from '../context/postsContextValue.js';
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { fetchPostById } from '../services/postsApi.js';
 import {
   estimateReadingTime,
@@ -25,6 +27,12 @@ function PostDetailsPage() {
   const isLoading = !localPost && fetchState.key !== requestKey;
   const post = localPost || (isLoading ? null : fetchState.post);
   const error = localPost || isLoading ? null : fetchState.error;
+
+  useDocumentTitle(
+    post?.title
+      ? `${formatTitle(post.title)} — Verdant Journal`
+      : 'Article — Verdant Journal'
+  );
 
   useEffect(() => {
     if (localPost) {
@@ -70,16 +78,6 @@ function PostDetailsPage() {
     };
   }, [id, localPost, requestKey]);
 
-  useEffect(() => {
-    if (post?.title) {
-      document.title = `${formatTitle(post.title)} — Verdant Journal`;
-      return () => {
-        document.title = 'Verdant Journal — Editorial Blog';
-      };
-    }
-    return undefined;
-  }, [post]);
-
   const handleRetry = () => {
     setRetryCount((prev) => prev + 1);
   };
@@ -100,25 +98,26 @@ function PostDetailsPage() {
     }
 
     return (
-      <div className="detail-state detail-state--error" role="alert">
-        <span className="detail-state__badge">{badge}</span>
-        <h1 className="page-title">{heading}</h1>
-        <p className="detail-state__message">{error.message}</p>
-        <div className="detail-state__actions">
-          {!isInvalidId && !isNotFound && (
-            <button
-              type="button"
-              className="btn btn--primary"
-              onClick={handleRetry}
-            >
-              Try Again
-            </button>
-          )}
-          <Link to="/" className="btn btn--secondary">
-            Return to Home
-          </Link>
-        </div>
-      </div>
+      <StatusPanel
+        variant="error"
+        badge={badge}
+        title={heading}
+        headingLevel="h1"
+        message={error.message}
+      >
+        {!isInvalidId && !isNotFound && (
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={handleRetry}
+          >
+            Try Again
+          </button>
+        )}
+        <Link to="/" className="btn btn--secondary">
+          Return to Home
+        </Link>
+      </StatusPanel>
     );
   };
 
@@ -130,11 +129,11 @@ function PostDetailsPage() {
         </Link>
         <div className="detail-skeleton" role="status" aria-live="polite">
           <span className="detail-skeleton__label">Loading article...</span>
-          <div className="post-skeleton__bar post-skeleton__bar--short" />
-          <div className="post-skeleton__bar post-skeleton__bar--title" />
-          <div className="post-skeleton__bar post-skeleton__bar--body" />
-          <div className="post-skeleton__bar post-skeleton__bar--body" />
-          <div className="post-skeleton__bar post-skeleton__bar--body-short" />
+          <div className="skeleton-bar skeleton-bar--short" />
+          <div className="skeleton-bar skeleton-bar--title" />
+          <div className="skeleton-bar skeleton-bar--body" />
+          <div className="skeleton-bar skeleton-bar--body" />
+          <div className="skeleton-bar skeleton-bar--body-short" />
         </div>
       </section>
     );
@@ -155,10 +154,12 @@ function PostDetailsPage() {
   const readingMinutes = estimateReadingTime(post.body);
   const authorName = formatAuthorName(post);
   const authorInitial = authorName.charAt(0).toUpperCase() || 'A';
-  const paragraphs = post.body
+  const rawParagraphs = post.body
     .split(/\n+/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
+  const paragraphs =
+    rawParagraphs.length > 0 ? rawParagraphs : [post.body.trim()].filter(Boolean);
 
   return (
     <section className="detail-page" aria-labelledby="article-title">

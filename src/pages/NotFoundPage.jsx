@@ -1,6 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 
 function NotFoundPage() {
+  useDocumentTitle('Page Not Found — Verdant Journal');
   const { pathname } = useLocation();
 
   return (

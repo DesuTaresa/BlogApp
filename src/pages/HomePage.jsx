@@ -1,13 +1,18 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import PostCard from '../components/PostCard.jsx';
+import StatusPanel from '../components/StatusPanel.jsx';
 import { usePosts } from '../context/postsContextValue.js';
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
+import { filterPosts } from '../utils/postFilters.js';
 import { formatTitle } from '../utils/postFormatters.js';
 import './HomePage.css';
 
 const SKELETON_COUNT = 6;
 
 function HomePage() {
+  useDocumentTitle('Verdant Journal — Editorial Blog');
+
   const { posts, isLoading, error, retryLoadPosts } = usePosts();
   const [searchQuery, setSearchQuery] = useState('');
   const location = useLocation();
@@ -19,19 +24,11 @@ function HomePage() {
     navigate('.', { replace: true, state: null });
   };
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
-  const filteredPosts = normalizedQuery
-    ? posts.filter((post) => {
-        const title = (post.title || '').toLowerCase();
-        const body = (post.body || '').toLowerCase();
-        const author = (post.author || '').toLowerCase();
-        return (
-          title.includes(normalizedQuery) ||
-          body.includes(normalizedQuery) ||
-          author.includes(normalizedQuery)
-        );
-      })
-    : posts;
+  const normalizedQuery = searchQuery.trim();
+  const filteredPosts = useMemo(
+    () => filterPosts(posts, searchQuery),
+    [posts, searchQuery]
+  );
 
   const renderContent = () => {
     if (isLoading && posts.length === 0) {
@@ -41,10 +38,10 @@ function HomePage() {
           <div className="posts-grid" aria-hidden="true">
             {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
               <div key={index} className="post-skeleton">
-                <div className="post-skeleton__bar post-skeleton__bar--short" />
-                <div className="post-skeleton__bar post-skeleton__bar--title" />
-                <div className="post-skeleton__bar post-skeleton__bar--body" />
-                <div className="post-skeleton__bar post-skeleton__bar--body-short" />
+                <div className="skeleton-bar skeleton-bar--short" />
+                <div className="skeleton-bar skeleton-bar--title" />
+                <div className="skeleton-bar skeleton-bar--body" />
+                <div className="skeleton-bar skeleton-bar--body-short" />
               </div>
             ))}
           </div>
@@ -54,9 +51,11 @@ function HomePage() {
 
     if (error && posts.length === 0) {
       return (
-        <div className="state-panel state-panel--error" role="alert">
-          <h2 className="state-panel__title">Unable to load articles</h2>
-          <p className="state-panel__message">{error}</p>
+        <StatusPanel
+          variant="error"
+          title="Unable to load articles"
+          message={error}
+        >
           <button
             type="button"
             className="btn btn--primary"
@@ -64,17 +63,16 @@ function HomePage() {
           >
             Try Again
           </button>
-        </div>
+        </StatusPanel>
       );
     }
 
     if (posts.length === 0) {
       return (
-        <div className="state-panel" role="status">
-          <h2 className="state-panel__title">No articles published yet</h2>
-          <p className="state-panel__message">
-            There are currently no articles returned from the feed.
-          </p>
+        <StatusPanel
+          title="No articles published yet"
+          message="There are currently no articles returned from the feed."
+        >
           <button
             type="button"
             className="btn btn--secondary"
@@ -82,18 +80,16 @@ function HomePage() {
           >
             Refresh Feed
           </button>
-        </div>
+        </StatusPanel>
       );
     }
 
     if (filteredPosts.length === 0) {
       return (
-        <div className="state-panel" role="status">
-          <h2 className="state-panel__title">No matching articles</h2>
-          <p className="state-panel__message">
-            No articles matched &ldquo;{searchQuery.trim()}&rdquo;. Try a
-            different keyword or clear the search filter.
-          </p>
+        <StatusPanel
+          title="No matching articles"
+          message={`No articles matched "${normalizedQuery}". Try a different keyword or clear the search filter.`}
+        >
           <button
             type="button"
             className="btn btn--secondary"
@@ -101,7 +97,7 @@ function HomePage() {
           >
             Clear Search
           </button>
-        </div>
+        </StatusPanel>
       );
     }
 
@@ -206,7 +202,7 @@ function HomePage() {
               id="post-search"
               type="search"
               className="search-box__input"
-              placeholder="Search articles by title or content..."
+              placeholder="Search articles by title, author, or content..."
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               disabled={(isLoading || Boolean(error)) && posts.length === 0}
