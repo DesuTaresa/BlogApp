@@ -35,6 +35,8 @@ function Navbar() {
   const getNavLinkClass = ({ isActive }) =>
     isActive ? 'navbar__link navbar__link--active' : 'navbar__link';
 
+  const isWriteActive = pathname === '/new' || pathname === '/create';
+
   return (
     <header className="navbar">
       <div className="container navbar__inner">
@@ -79,13 +81,18 @@ function Navbar() {
               </NavLink>
             </li>
             <li>
-              <NavLink
-                to="/create"
-                className={getNavLinkClass}
+              <Link
+                to="/new"
+                className={
+                  isWriteActive
+                    ? 'navbar__link navbar__link--active'
+                    : 'navbar__link'
+                }
+                aria-current={isWriteActive ? 'page' : undefined}
                 onClick={closeMenu}
               >
                 Write Post
-              </NavLink>
+              </Link>
             </li>
             <li>
               <NavLink to="/about" className={getNavLinkClass} onClick={closeMenu}>

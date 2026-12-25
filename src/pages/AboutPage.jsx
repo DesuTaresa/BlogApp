@@ -69,7 +69,7 @@ function AboutPage() {
           <Link to="/" className="btn btn--secondary">
             Browse Articles
           </Link>
-          <Link to="/create" className="btn btn--primary">
+          <Link to="/new" className="btn btn--primary">
             Write an Article
           </Link>
         </div>

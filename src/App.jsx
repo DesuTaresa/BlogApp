@@ -14,6 +14,7 @@ function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/posts/:id" element={<PostDetailsPage />} />
+          <Route path="/new" element={<CreatePostPage />} />
           <Route path="/create" element={<CreatePostPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="*" element={<NotFoundPage />} />

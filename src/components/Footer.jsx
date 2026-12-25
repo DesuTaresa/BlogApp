@@ -27,7 +27,7 @@ function Footer() {
               <Link to="/" className="footer__link">
                 Home Feed
               </Link>
-              <Link to="/create" className="footer__link">
+              <Link to="/new" className="footer__link">
                 Write Post
               </Link>
               <Link to="/about" className="footer__link">

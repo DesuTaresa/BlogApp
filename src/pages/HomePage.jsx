@@ -122,7 +122,7 @@ function HomePage() {
           live from the Verdant Journal publication feed.
         </p>
         <div className="hero-actions">
-          <Link to="/create" className="btn btn--primary">
+          <Link to="/new" className="btn btn--primary">
             Write an Article
           </Link>
           <Link to="/about" className="btn btn--secondary">

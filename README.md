@@ -6,7 +6,7 @@ A responsive editorial blogging platform built with **React**, **Vite**, **React
 
 - **Editorial Feed (`/`):** Fetches blog posts dynamically from JSONPlaceholder with `useEffect` and `useState`, featuring animated loading skeletons, error recovery with retry, empty states, and real-time search across titles, content, and authors.
 - **Article Reader (`/posts/:id`):** Uses `useParams` to load and display complete article content, reading time estimates, author details, previous/next navigation, and dedicated handling for invalid IDs, 404 responses, and API errors.
-- **Publish Story Form (`/create`):** Controlled inputs (`title`, `author`, `content`) with per-field validation on blur, change, and submit, character counters, `POST` submission handling, immediate local state update via React Context, and automatic redirect back to the homepage with confirmation feedback.
+- **Publish Story Form (`/new`, also `/create`):** Controlled inputs (`title`, `author`, `content`) with per-field validation on blur, change, and submit, character counters, `POST` submission handling, immediate local state update via React Context, and automatic redirect back to the homepage with confirmation feedback.
 - **About & Custom 404 (`/about`, `*`):** Dedicated publication overview page and a custom 404 page showing the unmatched route with quick navigation back home.
 - **Shared Responsive Layout:** Sticky header navigation with active `NavLink` highlighting, accessible keyboard/mobile drawer navigation, scroll-to-top on route transitions, and a multi-column responsive footer.
 
@@ -106,4 +106,4 @@ This application uses the public [JSONPlaceholder `/posts` endpoint](https://jso
 
 - **From the Vercel Dashboard:** Once deployment finishes, click **Visit** on the deployment summary screen, or open your project's **Overview / Domains** tab to copy the live URL (formatted like `https://<your-project-name>.vercel.app`).
 - **From the Vercel CLI:** Running `vercel --prod` prints the live production URL directly in your terminal output under `Production: https://...`.
-- **Verification after deploying:** Open the live URL, test searching on `/`, open `/posts/1` directly and refresh the browser (confirming `vercel.json` SPA rewrites work), create a post on `/create`, visit `/about`, and visit an unknown route such as `/test-404`.
+- **Verification after deploying:** Open the live URL, test searching on `/`, open `/posts/1` directly and refresh the browser (confirming `vercel.json` SPA rewrites work), create a post on `/new`, visit `/about`, and visit an unknown route such as `/test-404`.
